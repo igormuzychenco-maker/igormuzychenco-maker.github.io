@@ -10,6 +10,7 @@ const demoTracks = [
 ];
 
 let tracks = [...demoTracks];
+let publicTracks = [];
 let currentIndex = 0;
 let favorites = new Set(JSON.parse(localStorage.getItem("me-favorites") || "[]"));
 let uploadedFiles = new Map();
@@ -43,6 +44,12 @@ loadTracks();
 
 async function loadTracks() {
   await openDB();
+  try {
+    const response = await fetch("songs/catalog.json", { cache:"no-store" });
+    if (response.ok) publicTracks = await response.json();
+  } catch (_) {
+    publicTracks = [];
+  }
   const tx = db.transaction("tracks","readonly");
   const req = tx.objectStore("tracks").getAll();
   req.onsuccess = () => {
@@ -54,7 +61,7 @@ async function loadTracks() {
       }
       return track;
     });
-    tracks = [...uploaded.reverse(), ...demoTracks];
+    tracks = [...uploaded.reverse(), ...publicTracks, ...demoTracks];
     syncFolderSelect();
     if (window.matchMedia("(max-width: 900px)").matches) renderMobileView();
     else renderGrid(tracks.slice(0, 10));
@@ -198,7 +205,7 @@ fileInput.addEventListener("change", async () => {
     }
   }
   await loadTracks();
-  toast(`Завантажено пісень: ${files.length}`);
+  toast(`Завантажено на пристрій: ${files.length}. Для інших користувачів потрібна публікація файлів.`);
   fileInput.value = "";
 });
 
@@ -216,7 +223,7 @@ function renderGrid(list) {
         ${track.uploaded ? "" : `<div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(212,175,55,.12),transparent),radial-gradient(circle at 30% 30%,rgba(255,255,255,.12),transparent 20%)"></div>`}
         <div class="card-actions">
           <button class="card-fav" title="Обране">${favorites.has(track.id) ? "♥" : "♡"}</button>
-          ${track.uploaded ? '<button class="card-download" title="Скачати">⇩</button>' : ""}
+          ${track.uploaded || track.public ? '<button class="card-download" title="Скачати">⇩</button>' : ""}
           ${track.uploaded ? '<button class="card-folder" title="Додати в папку">＋</button>' : ""}
           ${track.uploaded ? '<button class="card-delete" title="Видалити трек">×</button>' : ""}
         </div>
@@ -405,6 +412,9 @@ async function playIndex(index) {
         if (req.result?.file) playBlob(req.result.file);
       };
     } else playBlob(file);
+  } else if (track.public && track.audio) {
+    audio.src = track.audio;
+    audio.play().then(() => setPlaying(true)).catch(() => toast("Не вдалося відтворити пісню"));
   } else {
     // Demo tracks use a silent visual preview when no audio source is available.
     toast("Демо-трек обрано — завантажте власну пісню");
@@ -460,7 +470,14 @@ $("#repeatBtn").addEventListener("click", () => { audio.loop = !audio.loop; $("#
 $("#shuffleBtn").addEventListener("click", () => playIndex(Math.floor(Math.random() * tracks.length)));
 
 function downloadTrack(track) {
-  if (!track?.uploaded) { toast("Для завантаження скачайте спершу власний трек"); return; }
+  if (track?.public && track.audio) {
+    const a = document.createElement("a");
+    a.href = track.audio;
+    a.download = track.fileName || `${track.title}.mp3`;
+    a.click();
+    return;
+  }
+  if (!track?.uploaded) { toast("Для завантаження оберіть завантажену пісню"); return; }
   const tx = db.transaction("tracks","readonly");
   const req = tx.objectStore("tracks").get(track.id);
   req.onsuccess = () => {
