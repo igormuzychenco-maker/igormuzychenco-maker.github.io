@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MusicEnergy.UA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <button class="brand" id="brandBtn" aria-label="На головну">
+        <span class="brand-mark">M</span>
+        <span>Music<span>Energy</span>.UA</span>
+      </button>
+      <nav class="nav">
+        <button class="nav-item active" data-view="discover"><span class="icon">⌂</span><span>Головна</span></button>
+        <button class="nav-item" data-view="library"><span class="icon">♪</span><span>Музика</span></button>
+        <button class="nav-item" data-view="favorites"><span class="icon">♥</span><span>Обране</span></button>
+        <button class="nav-item" data-view="folders"><span class="icon">▰</span><span>Папки</span></button>
+      </nav>
+      <div class="playlist-block">
+        <div class="playlist-heading"><span>Мої плейлісти</span><button id="newPlaylistBtn" title="Новий плейлист">+</button></div>
+        <div id="playlistList"></div>
+      </div>
+      <select class="upload-folder-select" id="uploadFolder" aria-label="Папка для завантаження">
+        <option value="">Без папки</option>
+      </select>
+      <button class="upload-button" id="uploadButton"><span>＋</span> Завантажити музик</button>
+      <input type="file" id="fileInput" accept="audio/*,image/*" multiple hidden />
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Меню">☰</button>
+        <button class="mobile-brand" id="mobileBrandBtn" aria-label="На головний плеєр">Music<span>Energy</span>.UA</button>
+        <button class="mobile-site-share" id="mobileSiteShare" title="Поділитися сайтом" aria-label="Поділитися сайтом">↗</button>
+        <div class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Пошук за назвою або виконавцем" /></div>
+        <div class="top-actions">
+          <button class="icon-button" id="shareBtn" title="Поділитися">↗</button>
+          <button class="avatar" title="Профіль">І</button>
+        </div>
+      </header>
+
+      <aside class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+        <div class="drawer-head">
+          <strong>Меню</strong>
+          <button id="mobileDrawerClose" aria-label="Закрити">×</button>
+        </div>
+        <button class="drawer-action" id="drawerUpload"><span>＋</span><div><strong>Завантажити пісні</strong><small>До 300 файлів за раз</small></div></button>
+        <button class="drawer-action" id="drawerFolder"><span>▰</span><div><strong>Нова папка</strong><small>Назва та обкладинка</small></div></button>
+        <button class="drawer-action" id="drawerFavorites"><span>♥</span><div><strong>Обране</strong><small>Збережені пісні</small></div></button>
+        <button class="drawer-action" id="drawerFolders"><span>▦</span><div><strong>Мої папки</strong><small>Усі колекції</small></div></button>
+        <div class="drawer-library">
+          <label for="drawerUploadFolder">Завантажувати в папку</label>
+          <select id="drawerUploadFolder"><option value="">Без папки</option></select>
+        </div>
+      </aside>
+      <button class="drawer-backdrop" id="drawerBackdrop" aria-label="Закрити меню"></button>
+
+      <div class="content" id="content">
+        <section class="hero">
+          <div class="hero-copy">
+            <span class="eyebrow">Слухай те, що відчуваєш</span>
+            <h1>Музика,<br />що заряджає.</h1>
+            <p>Нова добірка української та світової музики щодня.</p>
+            <button class="hero-play" id="heroPlay"><span>▶</span> Слухати зараз</button>
+          </div>
+          <div class="hero-art" aria-label="Обкладинка альбому">
+            <div class="hero-disc"></div>
+            <div class="hero-badge"><span>NEW</span><strong>TOP<br />20</strong></div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head"><div><span class="eyebrow">ОБИРАЄ MOOD</span><h2>Популярне сьогодні</h2></div><button class="text-button" data-view="library">Показати всі</button></div>
+          <div class="track-grid" id="trackGrid"></div>
+        </section>
+      </div>
+    </main>
+
+    <div class="player" id="player">
+      <div class="now-playing">
+        <div class="mini-cover" id="miniCover"><div class="cover-shine"></div></div>
+        <div class="track-meta"><strong id="nowTitle">Ласкаво просимо</strong><span id="nowArtist">MusicEnergy.UA</span></div>
+        <button class="heart" id="favoriteBtn" title="В обране">♡</button>
+        <button class="track-action" id="inlineDownloadBtn" title="Скачати пісню">⇩</button>
+        <button class="track-action" id="inlineShareBtn" title="Поділитися">↗</button>
+      </div>
+      <div class="transport">
+        <div class="transport-buttons">
+          <button id="shuffleBtn" title="Випадковий порядок">⇄</button>
+          <button id="prevBtn" title="Попередня">‹</button>
+          <button class="play-main" id="playBtn" title="Відтворити">▶</button>
+          <button id="nextBtn" title="Наступна">›</button>
+          <button id="repeatBtn" title="Повтор">↻</button>
+        </div>
+        <div class="progress-row"><span id="currentTime">0:00</span><input id="progress" type="range" min="0" max="100" value="0" /><span id="duration">0:00</span></div>
+      </div>
+      <div class="player-tools">
+        <button id="downloadBtn" title="Завантажити">⇩</button>
+        <button id="playerShareBtn" title="Поділитися">↗</button>
+        <button id="eqBtn" title="Еквалайзер">≋</button>
+        <input id="volume" type="range" min="0" max="1" step="0.01" value="0.75" aria-label="Гучність" />
+      </div>
+    </div>
+
+    <div class="equalizer" id="equalizer" aria-hidden="true">
+      <div class="eq-head"><strong>Еквалайзер</strong><button id="eqClose">×</button></div>
+      <div class="preset-row">
+        <button class="eq-preset active" data-preset="flat">Flat</button>
+        <button class="eq-preset" data-preset="bass">Bass</button>
+        <button class="eq-preset" data-preset="vocal">Vocal</button>
+        <button class="eq-preset" data-preset="party">Party</button>
+      </div>
+      <div class="eq-sliders" id="eqSliders"></div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <dialog class="folder-dialog" id="folderDialog">
+      <form id="folderForm" method="dialog">
+        <div class="eq-head"><strong>Нова папка з музикою</strong><button type="button" id="folderClose">×</button></div>
+        <label>Назва папки<input id="folderName" type="text" required placeholder="Наприклад: Українські хіти" /></label>
+        <label>Обкладинка папки
+          <input id="folderCover" type="file" accept="image/*" />
+        </label>
+        <label>Папка з піснями
+          <input id="folderFiles" type="file" accept="audio/*" webkitdirectory multiple />
+        </label>
+        <button class="folder-create" type="submit">Створити папку</button>
+      </form>
+    </dialog>
+    <dialog class="folder-dialog" id="moveTrackDialog">
+      <form id="moveTrackForm" method="dialog">
+        <div class="eq-head"><strong>Додати пісню в папку</strong><button type="button" id="moveTrackClose">×</button></div>
+        <p id="moveTrackName" class="move-track-name"></p>
+        <label>Оберіть папку
+          <select id="moveTrackFolder" required></select>
+        </label>
+        <button class="folder-create" type="submit">Додати в папку</button>
+      </form>
+    </dialog>
+    <audio id="audio"></audio>
+    <script src="app.js"></script>
+  </body>
+</html>
